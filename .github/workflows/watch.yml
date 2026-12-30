@@ -12,7 +12,5 @@ jobs:
       - env:
           ENCG_USER: ${{ secrets.ENCG_USER }}
           ENCG_PASS: ${{ secrets.ENCG_PASS }}
-          GREEN_ID: ${{ secrets.GREEN_ID }}
-          GREEN_TOKEN: ${{ secrets.GREEN_TOKEN }}
-          GREEN_PHONE: ${{ secrets.GREEN_PHONE }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: timeout 280 python3 watch_notes.py || true
