@@ -1,7 +1,7 @@
-# Poll ENCG Spot student page every 30s; WhatsApp (GREEN-API) on change.
-# Secrets: ENCG_USER, ENCG_PASS, GREEN_ID, GREEN_TOKEN, GREEN_PHONE (never hard-code).
-# GREEN_PHONE: your own WhatsApp number in international format, e.g. 2126XXXXXXXX.
-import hashlib, http.cookiejar, json, os, re, time
+# Poll ENCG Spot student page every 30s; ntfy push on change.
+# Secrets: ENCG_USER, ENCG_PASS, NTFY_TOPIC (never hard-code).
+# Subscribe to NTFY_TOPIC in the ntfy app (https://ntfy.sh) to get alerts.
+import hashlib, http.cookiejar, os, re, time
 import urllib.parse, urllib.request
 from html.parser import HTMLParser
 
@@ -9,11 +9,8 @@ TARGET = "https://encgspot.uh1.ac.ma/etudiant/ip"
 POLL_SECONDS = 30
 USER = os.environ.get("ENCG_USER", "")
 PASS = os.environ.get("ENCG_PASS", "")
-GREEN_ID = os.environ.get("GREEN_ID", "")
-GREEN_TOKEN = os.environ.get("GREEN_TOKEN", "")
-GREEN_PHONE = re.sub(r"\D", "", os.environ.get("GREEN_PHONE", ""))
-# Console shows apiUrl like https://7107.api.greenapi.com (first 4 digits of idInstance)
-GREEN_API_URL = os.environ.get("GREEN_API_URL", f"https://{GREEN_ID[:4]}.api.greenapi.com" if GREEN_ID else "").rstrip("/")
+NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip().strip("/")
+NTFY_SERVER = os.environ.get("NTFY_SERVER", "https://ntfy.sh").rstrip("/")
 
 jar = http.cookiejar.CookieJar()
 opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
@@ -55,13 +52,13 @@ def notes_text(html):
     return re.sub(r"\s+", " ", text).strip()
 
 def notify(msg):
-    if not (GREEN_ID and GREEN_TOKEN and GREEN_PHONE):
-        print("GREEN_ID/GREEN_TOKEN/GREEN_PHONE not set; would notify:", msg); return
-    url = f"{GREEN_API_URL}/waInstance{GREEN_ID}/sendMessage/{GREEN_TOKEN}"
-    payload = json.dumps({"chatId": f"{GREEN_PHONE}@c.us", "message": msg}).encode()
-    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
+    if not NTFY_TOPIC:
+        print("NTFY_TOPIC not set; would notify:", msg); return
+    url = f"{NTFY_SERVER}/{urllib.parse.quote(NTFY_TOPIC)}"
+    req = urllib.request.Request(url, data=msg.encode(), headers={
+        "Title": "ENCG Spot changed", "Priority": "high", "Tags": "school", "Click": TARGET})
     with urllib.request.urlopen(req, timeout=25) as r:
-        print("GREEN-API:", r.status, r.read().decode("utf-8", "replace")[:200])
+        print("ntfy:", r.status, r.read().decode("utf-8", "replace")[:200])
 
 def main():
     previous = None
