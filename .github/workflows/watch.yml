@@ -9,10 +9,7 @@ jobs:
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-          with:
-          python-version: "3.x"
-        - name: Watch notes for 270s
+      - name: Watch notes for 270s
           env:
           ENCG_USER: ${{ secrets.ENCG_USER }}
           ENCG_PASS: ${{ secrets.ENCG_PASS }}
