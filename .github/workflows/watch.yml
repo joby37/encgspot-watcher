@@ -10,11 +10,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Watch notes for 270s
-          env:
+           env:
           ENCG_USER: ${{ secrets.ENCG_USER }}
           ENCG_PASS: ${{ secrets.ENCG_PASS }}
           CALLMEBOT_PHONE: ${{ secrets.CALLMEBOT_PHONE }}
           CALLMEBOT_KEY: ${{ secrets.CALLMEBOT_KEY }}         
-          run: timeout 270 python watch_notes.py || true
+           run: timeout 270 python watch_notes.py || true
           
-- 
