@@ -60,7 +60,7 @@ def normalize(html):
 def notify(msg):
   if not (PHONE and KEY):
     print("CALLMEBOT_PHONE/CALLMEBOT_KEY not set; skipping WhatsApp:", msg, flush=True); return
-  q = urllib.parse.urlencode({"phone": PHONE, "text": msg, "apikey": KEY})
+    q = urllib.parse.urlencode({"phone": PHONE, "text": msg, "apikey": KEY})
   try:
     with urllib.request.urlopen("https://api.callmebot.com/whatsapp.php?" + q, timeout=25) as r:
       print("CallMeBot:", r.status, r.read()[:200], flush=True)
@@ -70,7 +70,7 @@ def notify(msg):
 def main():
   if not (USER and PASS):
     print("WARNING: ENCG_USER/ENCG_PASS secrets are empty", flush=True)
-  previous = None
+    previous = None
   while True:
     try:
       digest = hashlib.sha256(normalize(get_page()).encode()).hexdigest()
@@ -84,4 +84,5 @@ def main():
 
 if __name__ == "__main__":
   main()
+  
   
